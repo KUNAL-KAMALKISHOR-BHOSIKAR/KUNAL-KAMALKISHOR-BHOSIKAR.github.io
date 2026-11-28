@@ -83,14 +83,14 @@
             I am actively looking for <strong>PhD positions</strong> in physical AI, robot manipulation, 3D digital humans, and 3D/4D perception.
           </p>
 
-          <div class="hero-tags">
+          <!-- <div class="hero-tags">
             <span class="tag">Physical AI</span>
             <span class="tag">Sim-to-Real Robot Manipulation</span>
             <span class="tag">3D Digital Humans</span>
             <span class="tag">Human–Object Interaction</span>
             <span class="tag">Robust &amp; Trustworthy 3D/4D Perception</span>
             <span class="tag">World Models</span>
-          </div>
+          </div> -->
 
         </div>
 
@@ -388,9 +388,10 @@
         <!-- 4DGS watermarking -->
         <div class="pub-card type-review fade-up">
           <div class="pub-inner">
+            <div class="pub-thumb" style="background-image: url('images/resized/signet.jpg'); width: 268px; height: 170px;"></div>
             <div class="pub-content">
               <div class="pub-header">
-                <span class="venue-badge review">Under Review &middot; CVPR 2027</span>
+                <span class="venue-badge review">Under Review</span>
               </div>
               <h4 class="pub-title">
                 <a href="https://arxiv.org/abs/2611.01162" class="pub-title-link" target="_blank" rel="noopener noreferrer">
@@ -408,9 +409,10 @@
         <!-- JEPA world-model attacks -->
         <div class="pub-card type-review fade-up">
           <div class="pub-inner">
+            <div class="pub-thumb" style="background-image: url('images/resized/goalpost.png'); width: 268px; height: 92px;"></div>
             <div class="pub-content">
               <div class="pub-header">
-                <span class="venue-badge review">Under Review &middot; CVPR 2027</span>
+                <span class="venue-badge review">Under Review</span>
               </div>
               <h4 class="pub-title">
                 <a href="https://arxiv.org/abs/2611.00427" class="pub-title-link" target="_blank" rel="noopener noreferrer">
@@ -562,13 +564,12 @@
               </div>
               <ul class="timeline-bullets">
                 <li>
-                  Work on sim-to-real transfer for robot manipulation with LeRobot arms, on hardware
-                  and in simulation (Isaac Sim, MuJoCo, RoboTwin).
+                  Sim-to-real robot manipulation with LeRobot arms, on hardware and in simulation
+                  (Isaac Sim, MuJoCo, RoboTwin).
                 </li>
                 <li>
-                  Evaluated vision-language-action models (GR00T N1.7, π<sub>0.5</sub>, LingBot-VLA v2)
-                  and world action models (WAMs) on manipulation tasks; contributing to an in-house model
-                  and dataset for general tasks across multiple robot embodiments.
+                  Evaluated VLA models (GR00T N1.7, π<sub>0.5</sub>, LingBot-VLA v2) and world action models;
+                  contributing to an in-house generalist model and dataset spanning multiple robot embodiments.
                 </li>
               </ul>
             </div>
@@ -589,27 +590,26 @@
               </div>
               <ul class="timeline-bullets">
                 <li>
-                  <strong>MOGRAS:</strong> built an automated pipeline that generates over 14,000 full-body
-                  sequences of walking and grasping in 500 indoor scenes; our scene-aware GNet++ reduced scene
-                  and object penetration by 28% and 58% compared with GOAL.
+                  <strong>MOGRAS:</strong> automated pipeline generating 14,000+ full-body walking-and-grasping
+                  sequences in 500 indoor scenes; our scene-aware GNet++ reduced scene and object penetration
+                  by 28% and 58% vs. GOAL.
                 </li>
                 <li>
-                  <strong>InteracTalker:</strong> unified diffusion framework for co-speech gestures and
-                  object interaction; preferred in 75% of user-study comparisons.
+                  <strong>InteracTalker:</strong> unified diffusion model for co-speech gestures and
+                  object interaction; 75% user-study preference.
                 </li>
                 <li>
-                  <strong>ENACT:</strong> training-free pipeline that turns one image and a sentence into
-                  scene-aware motion, with 5–15× lower penetration depth than baselines that need a full 3D scene.
+                  <strong>ENACT:</strong> training-free pipeline from one image and a sentence to scene-aware
+                  motion, with 5–15× lower penetration depth than baselines needing a full 3D scene.
                 </li>
                 <li>
-                  <strong>Security of 3D/4D models and world models:</strong> PatchPoison (a 12×12-pixel patch
-                  raises 3DGS reconstruction error 6.8× in LPIPS), Signet (first non-blind, decoder-free 4DGS
-                  watermark, near-perfect recovery on all 150 tested models), and test-time image attacks that
-                  break planning in JEPA world models.
+                  <strong>Security:</strong> PatchPoison (a 12×12 patch raises 3DGS LPIPS 6.8×), Signet (first
+                  non-blind, decoder-free 4DGS watermark; near-perfect recovery on all 150 models), and GoalPost
+                  (attacks that derail JEPA world-model planning).
                 </li>
                 <li>
                   Collaborated with Nikos Athanasiou (MPI-IS), Vanessa Sklyarova (MPI-IS, ETH Zürich,
-                  TU Darmstadt), Yingjie Lao and Nicole Meng (Tufts University) and Kai Han (HKU).
+                  TU Darmstadt), Yingjie Lao and Nicole Meng (Tufts), and Kai Han (HKU).
                 </li>
               </ul>
             </div>
@@ -628,12 +628,12 @@
               </div>
               <ul class="timeline-bullets">
                 <li>
-                  Developed <strong>FA-QEM</strong>, a feature-aware quadric-error mesh simplification method
-                  for generated and real-world 3D assets, with curvature-aware boundary handling and
-                  texture-preserving error metrics.
+                  Developed <strong>FA-QEM</strong>, feature-aware quadric-error mesh simplification for
+                  generated and real-world 3D assets, with curvature-aware boundary handling and
+                  texture-preserving metrics.
                 </li>
                 <li>
-                  Achieved lower geometric error and substantially faster runtimes than existing methods;
+                  Lower error and much faster than prior methods;
                   <strong>CVPR 2026 3D4S Workshop Oral</strong> and <strong>Best Paper Award Runner-up</strong>.
                 </li>
               </ul>
@@ -652,7 +652,7 @@
               </div>
               <ul class="timeline-bullets">
                 <li>
-                  Migrated a website from WordPress to Strapi with a React.js front end, deployed on AWS EC2.
+                  Migrated a WordPress site to Strapi with a React.js front end on AWS EC2.
                 </li>
               </ul>
             </div>
@@ -661,7 +661,7 @@
         </div>
 
         <!-- Talks -->
-        <h2 class="section-title is-sub">Talks</h2>
+        <!-- <h2 class="section-title is-sub">Talks</h2>
         <ul class="dated-list">
           <li class="news-item fade-up">
             <span class="news-date">Jun 2026</span>
@@ -683,7 +683,7 @@
             <span class="news-date">Nov 2025</span>
             <span class="news-body"><strong>Oral talk</strong>, MOGRAS — BMVC 2025 Workshop SU2HM, Sheffield, UK</span>
           </li>
-        </ul>
+        </ul> -->
 
         <!-- Awards -->
         <h2 class="section-title is-sub">Awards &amp; Honors</h2>
