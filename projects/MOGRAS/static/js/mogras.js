@@ -83,7 +83,7 @@
     show(current, true);
   }
 
-  /* ---------- silent demo videos: play only while at least half on screen ----------
+  /* ---------- muted demo videos: play only while at least half on screen ----------
      Nothing downloads until the video first scrolls into view (preload="none").
      If the viewer pauses it, it stays paused; people who prefer reduced motion get a
      normal click-to-play video. */
