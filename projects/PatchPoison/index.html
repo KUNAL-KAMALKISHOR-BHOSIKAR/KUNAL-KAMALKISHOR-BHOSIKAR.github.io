@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PatchPoison: Poisoning Multi-View Datasets to Degrade 3D Reconstruction</title>
+  <meta name="description" content="PatchPoison adds a small checkerboard patch to every image of a multi-view dataset, so that COLMAP estimates wrong camera poses and 3D Gaussian Splatting fails to reconstruct the scene. CVPR 2026 Workshop (SPAR-3D).">
+  <meta name="keywords" content="PatchPoison, data poisoning, dataset poisoning, 3D Gaussian Splatting, 3DGS, NeRF, COLMAP, Structure-from-Motion, privacy, unauthorized 3D reconstruction, adversarial patch, CVPR 2026, SPAR-3D">
+  <meta name="author" content="Prajas Wadekar, Venkata Sai Pranav Bachina, Kunal Bhosikar, Ankit Gangwal, Charu Sharma">
+  <link rel="canonical" href="https://kunal-kamalkishor-bhosikar.github.io/projects/PatchPoison/">
+
+  <!-- Social previews -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PatchPoison">
+  <meta property="og:title" content="PatchPoison: Poisoning Multi-View Datasets to Degrade 3D Reconstruction">
+  <meta property="og:description" content="A small checkerboard patch in each image corrupts COLMAP's feature matching and breaks 3D Gaussian Splatting reconstruction, while the images look unchanged. CVPR 2026 Workshop (SPAR-3D).">
+  <meta property="og:url" content="https://kunal-kamalkishor-bhosikar.github.io/projects/PatchPoison/">
+  <meta property="og:image" content="https://kunal-kamalkishor-bhosikar.github.io/projects/PatchPoison/static/images/og_image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PatchPoison: Poisoning Multi-View Datasets to Degrade 3D Reconstruction">
+  <meta name="twitter:description" content="A small checkerboard patch in each image breaks 3D Gaussian Splatting reconstruction while the images look unchanged. CVPR 2026 Workshop (SPAR-3D).">
+  <meta name="twitter:image" content="https://kunal-kamalkishor-bhosikar.github.io/projects/PatchPoison/static/images/og_image.jpg">
+
+  <!-- Scholar metadata -->
+  <meta name="citation_title" content="PatchPoison: Poisoning Multi-View Datasets to Degrade 3D Reconstruction">
+  <meta name="citation_author" content="Wadekar, Prajas">
+  <meta name="citation_author" content="Bachina, Venkata Sai Pranav">
+  <meta name="citation_author" content="Bhosikar, Kunal">
+  <meta name="citation_author" content="Gangwal, Ankit">
+  <meta name="citation_author" content="Sharma, Charu">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_conference_title" content="IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops">
+  <meta name="citation_pdf_url" content="https://kunal-kamalkishor-bhosikar.github.io/projects/PatchPoison/PatchPoison.pdf">
+  <meta name="citation_arxiv_id" content="2604.13153">
+
+  <link rel="icon" href="../../images/favicon.png">
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon-180x180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/patchpoison.css">
+</head>
+
+<body id="top">
+
+  <!-- ================= Navbar ================= -->
+  <nav class="navbar" aria-label="Site">
+    <a class="nav-home" href="../../" aria-label="Kunal Bhosikar's homepage" title="Homepage"><i class="fas fa-home" aria-hidden="true"></i></a>
+    <details class="nav-more">
+      <summary>More Research</summary>
+      <div class="nav-menu">
+        <a href="../MOGRAS/">MOGRAS</a>
+        <a href="https://sreeharirajan.github.io/projects/ENACT/" target="_blank" rel="noopener">ENACT</a>
+        <a href="https://sreeharirajan.github.io/projects/InteracTalker/index.html" target="_blank" rel="noopener">InteracTalker</a>
+        <a href="https://b22237.github.io/FA-QEM/" target="_blank" rel="noopener">FA-QEM</a>
+        <a href="../../#publications">All publications</a>
+      </div>
+    </details>
+  </nav>
+
+  <main>
+
+    <!-- ================= Title block ================= -->
+    <header class="hero container">
+      <h1 class="publication-title">PatchPoison: Poisoning Multi-View Datasets to Degrade 3D Reconstruction</h1>
+
+      <p class="venue">CVPR 2026 &middot; SPAR-3D Workshop</p>
+      <p class="venue-full">
+        <a href="https://cvpr.thecvf.com/virtual/2026/workshop/36081" target="_blank" rel="noopener">Security, Privacy, and Adversarial Robustness in 3D Generative Vision Models</a>
+      </p>
+
+      <div class="authors">
+        <span class="author">Prajas Wadekar</span>
+        <span class="author">Venkata Sai Pranav Bachina<sup>*</sup></span>
+        <span class="author"><a href="https://kunal-kamalkishor-bhosikar.github.io/">Kunal Bhosikar</a><sup>*</sup></span>
+        <span class="author"><a href="https://ciaoankit.github.io/" target="_blank" rel="noopener">Ankit Gangwal</a></span>
+        <span class="author"><a href="https://charusharma.org/" target="_blank" rel="noopener">Charu Sharma</a></span>
+      </div>
+      <p class="affiliation">International Institute of Information Technology, Hyderabad, India</p>
+      <p class="equal"><sup>*</sup>Equal contribution</p>
+
+      <div class="publication-links">
+        <a class="button" href="PatchPoison.pdf" target="_blank" rel="noopener"><i class="fas fa-file-pdf" aria-hidden="true"></i><span>Paper</span></a>
+        <a class="button" href="https://arxiv.org/abs/2604.13153" target="_blank" rel="noopener"><i class="ai ai-arxiv" aria-hidden="true"></i><span>arXiv</span></a>
+        <a class="button" href="#bibtex"><i class="fas fa-quote-left" aria-hidden="true"></i><span>BibTeX</span></a>
+      </div>
+    </header>
+
+    <!-- ================= Teaser ================= -->
+    <section class="teaser container wide" aria-label="Teaser">
+      <figure>
+        <div class="tg">
+          <div class="tg-row">
+            <span class="tg-label">Clean</span>
+            <div class="tg-imgs">
+              <img src="static/images/compare/chair_clean.jpg" width="472" height="472" alt="chair, 3DGS trained on clean images">
+              <img src="static/images/compare/drums_clean.jpg" width="472" height="472" alt="drums, 3DGS trained on clean images">
+              <img src="static/images/compare/ficus_clean.jpg" width="472" height="472" alt="ficus, 3DGS trained on clean images">
+              <img src="static/images/compare/hotdog_clean.jpg" width="472" height="472" alt="hotdog, 3DGS trained on clean images">
+              <img src="static/images/compare/lego_clean.jpg" width="472" height="472" alt="lego, 3DGS trained on clean images">
+              <img src="static/images/compare/ship_clean.jpg" width="472" height="472" alt="ship, 3DGS trained on clean images">
+            </div>
+          </div>
+          <div class="tg-row">
+            <span class="tg-label poisoned">PatchPoison</span>
+            <div class="tg-imgs">
+              <img src="static/images/compare/chair_poisoned.jpg" width="472" height="472" alt="chair, 3DGS trained on PatchPoison images: a blurred, distorted chair">
+              <img src="static/images/compare/drums_poisoned.jpg" width="472" height="472" alt="drums, 3DGS trained on PatchPoison images: smeared drums and cymbals">
+              <img src="static/images/compare/ficus_poisoned.jpg" width="472" height="472" alt="ficus, 3DGS trained on PatchPoison images: a small, broken plant">
+              <img src="static/images/compare/hotdog_poisoned.jpg" width="472" height="472" alt="hotdog, 3DGS trained on PatchPoison images: an unrecognizable orange blur">
+              <img src="static/images/compare/lego_poisoned.jpg" width="472" height="472" alt="lego, 3DGS trained on PatchPoison images: a yellow smear">
+              <img src="static/images/compare/ship_poisoned.jpg" width="472" height="472" alt="ship, 3DGS trained on PatchPoison images: a blurry green blob without the ship">
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>3DGS reconstructions from clean and poisoned images.</b> PatchPoison adds a small checkerboard patch to every image of a
+          multi-view dataset. The patch corrupts COLMAP's feature matching, so the camera poses come out wrong and 3D Gaussian Splatting
+          can no longer recover the scene. NeRF-Synthetic scenes, from left to right: chair, drums, ficus, hotdog, lego and ship.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ================= Abstract ================= -->
+    <section class="section container" id="abstract">
+      <h2 class="title centered">Abstract</h2>
+      <div class="abstract">
+        <p>
+          3D Gaussian Splatting (3DGS) has recently enabled highly photorealistic 3D reconstruction from casually captured multi-view images.
+          However, this accessibility raises a privacy concern: publicly available images or videos can be exploited to reconstruct detailed
+          3D models of scenes or objects without the owner's consent. We present PatchPoison, a lightweight dataset-poisoning method that
+          prevents unauthorized 3D reconstruction. Unlike global perturbations, PatchPoison injects a small high-frequency adversarial patch,
+          a structured checkerboard, into the periphery of each image in a multi-view dataset. The patch is designed to corrupt the
+          feature-matching stage of Structure-from-Motion (SfM) pipelines such as COLMAP by introducing spurious correspondences that
+          systematically misalign estimated camera poses. Consequently, downstream 3DGS optimization diverges from the correct scene geometry.
+          On the NeRF-Synthetic benchmark, inserting a 12&nbsp;&times;&nbsp;12 pixel patch increases reconstruction error by 6.8&times; in LPIPS,
+          while the poisoned images remain unobtrusive to human viewers. PatchPoison requires no pipeline modifications, offering a practical,
+          &ldquo;drop-in&rdquo; preprocessing step for content creators to protect their multi-view data.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= Key numbers ================= -->
+    <section class="band" aria-label="Key results">
+      <div class="container">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-num">12&times;12</div>
+            <div class="stat-label">pixel patch on 800&times;800 images, under 0.03% of the image area</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">6.8&times;</div>
+            <div class="stat-label">higher reconstruction error (LPIPS) with the 12&times;12 patch</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">0.9996</div>
+            <div class="stat-label">SSIM between poisoned and original images with the 12&times;12 patch</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">50%</div>
+            <div class="stat-label">of the images poisoned is enough for the attack to stay effective</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Method ================= -->
+    <section class="section container" id="method">
+      <h2 class="title">How PatchPoison Works</h2>
+      <p>
+        Neural reconstruction methods such as NeRF and 3D Gaussian Splatting rely on a two-stage pipeline. Structure-from-Motion (SfM),
+        usually <a href="https://colmap.github.io/" target="_blank" rel="noopener">COLMAP</a>, first estimates the camera poses by detecting
+        keypoints and matching them across images. The scene representation is then optimized to reproduce the images from those poses.
+        If the poses are wrong, the second stage cannot recover a coherent scene. PatchPoison exploits this dependency at the dataset level:
+        it needs no access to the reconstruction pipeline and no changes to it. The goal is a poisoned dataset whose images stay
+        perceptually close to the originals while the scene reconstructed from them is far from the clean reconstruction, both measured
+        with SSIM, PSNR and LPIPS.
+      </p>
+
+      <figure>
+        <img src="static/images/pipeline.jpg" width="1800" height="962" loading="lazy" data-zoom tabindex="0"
+             alt="Pipeline diagram. Top: clean images of a chair go through COLMAP, which recovers a ring of cameras around the object, and 3DGS renders the chair correctly. Bottom: after adding a patch to each image, COLMAP recovers only a few clustered cameras and scattered points, and the 3DGS renders are distorted.">
+        <figcaption>
+          <b>PatchPoison pipeline.</b> Top: clean images. Bottom: the same images with the patch. The patch induces spurious feature
+          correspondences during Structure-from-Motion, which leads to incorrect camera poses and a degraded 3DGS reconstruction.
+        </figcaption>
+      </figure>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Add a checkerboard patch</h3>
+          <p>
+            A P&nbsp;&times;&nbsp;P checkerboard M with block size b is placed at a fixed corner &Omega; of every image and blended with
+            strength &alpha;:
+          </p>
+          <p class="eq" role="math" aria-label="I i star equals I i, element-wise times one minus alpha M Omega, plus alpha M Omega">
+            <i>I</i><sub><i>i</i></sub><sup>*</sup> = <i>I</i><sub><i>i</i></sub> &#8857; (1 &minus; <i>&alpha;M</i><sub>&Omega;</sub>) + <i>&alpha;M</i><sub>&Omega;</sub>
+          </p>
+          <p>The patch is deterministic and set by its size P, block size b, strength &alpha; and contrast &Delta;c.</p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>Inject spurious matches</h3>
+          <p>
+            The checkerboard creates dense, corner-like keypoints with strong descriptors. Because the patch sits at the same pixel
+            location in every view, COLMAP matches these keypoints with high confidence, although they belong to no real 3D point and
+            violate epipolar geometry.
+          </p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3>Break the camera poses</h3>
+          <p>
+            Bundle adjustment tries to reconcile the incompatible correspondences and returns wrong or unstable camera poses.
+            3DGS optimized from these poses diverges from the true scene geometry.
+          </p>
+        </li>
+      </ol>
+
+      <h3 class="subtitle-h">Why a Checkerboard?</h3>
+      <p>
+        SIFT detects scale-space extrema in a Difference-of-Gaussian pyramid. A checkerboard with 4&ndash;8&nbsp;px blocks produces dense,
+        high-contrast extrema at the native image scale, and therefore distinctive descriptors. Since these descriptors appear at identical
+        pixel locations in all views, they match with very high confidence and dominate the matching stage. The resulting correspondences
+        are geometrically inconsistent, so bundle adjustment fails and the reconstruction is distorted.
+      </p>
+    </section>
+
+    <!-- ================= Results ================= -->
+    <section class="section container" id="results">
+      <h2 class="title">Results</h2>
+      <p>
+        We evaluate on the 8 scenes of <a href="https://www.matthewtancik.com/nerf" target="_blank" rel="noopener">NeRF-Synthetic</a> and on
+        <a href="https://jonbarron.info/mipnerf360/" target="_blank" rel="noopener">Mip-NeRF&nbsp;360</a>, using the official
+        <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/" target="_blank" rel="noopener">3D Gaussian Splatting</a>
+        implementation with COLMAP camera poses (30,000 iterations, default hyperparameters). <i>Reconstruction</i> compares the 3DGS renders
+        with the poisoned training images, and <i>imperceptibility</i> compares the poisoned images with the originals. All numbers are
+        averaged over three runs.
+      </p>
+      <p class="note">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        In the tables, arrows point in the direction that favors protection: the reconstruction should be poor (low SSIM and PSNR, high LPIPS)
+        while the poisoned images stay close to the originals (high SSIM and PSNR, low LPIPS). Values are mean &plusmn; standard deviation
+        across scenes.
+      </p>
+
+      <!-- ---------- Interactive comparison ---------- -->
+      <h3 class="subtitle-h" id="comparison">Clean vs. Poisoned Reconstructions</h3>
+      <p>Drag the slider to compare 3DGS trained on the clean images (left) with 3DGS trained on the same images after PatchPoison (right).</p>
+      <div class="compare" id="compare" data-base="static/images/compare/">
+        <div class="ba" style="--pos: 50%">
+          <img class="ba-after" src="static/images/compare/chair_poisoned.jpg" width="472" height="472" draggable="false"
+               alt="chair: 3DGS trained on PatchPoison images">
+          <img class="ba-before" src="static/images/compare/chair_clean.jpg" width="472" height="472" draggable="false"
+               alt="chair: 3DGS trained on clean images">
+          <span class="ba-tag ba-tag-left" aria-hidden="true">Clean</span>
+          <span class="ba-tag ba-tag-right" aria-hidden="true">PatchPoison</span>
+          <div class="ba-divider" aria-hidden="true"></div>
+          <div class="ba-handle" role="slider" tabindex="0" aria-label="Divider between the clean (left) and PatchPoison (right) reconstructions"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+
+        <div class="compare-side">
+          <div class="scene-picker" role="group" aria-label="Scene">
+            <button type="button" class="scene-btn" data-scene="chair" aria-pressed="true">chair</button>
+            <button type="button" class="scene-btn" data-scene="drums" aria-pressed="false">drums</button>
+            <button type="button" class="scene-btn" data-scene="ficus" aria-pressed="false">ficus</button>
+            <button type="button" class="scene-btn" data-scene="hotdog" aria-pressed="false">hotdog</button>
+            <button type="button" class="scene-btn" data-scene="lego" aria-pressed="false">lego</button>
+            <button type="button" class="scene-btn" data-scene="ship" aria-pressed="false">ship</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data scenes">
+              <thead>
+                <tr><th scope="col">Scene</th><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th></tr>
+              </thead>
+              <tbody>
+                <tr data-scene="chair" class="is-active"><th scope="row">chair</th><td class="sep"><span class="cv">0.990</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.798</span></td><td><span class="cv">33.54</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">13.19</span></td><td><span class="cv">0.023</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.346</span></td></tr>
+                <tr data-scene="drums"><th scope="row">drums</th><td class="sep"><span class="cv">0.966</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.799</span></td><td><span class="cv">27.91</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">15.40</span></td><td><span class="cv">0.057</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.359</span></td></tr>
+                <tr data-scene="ficus"><th scope="row">ficus</th><td class="sep"><span class="cv">0.993</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.862</span></td><td><span class="cv">35.90</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">18.46</span></td><td><span class="cv">0.010</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.185</span></td></tr>
+                <tr data-scene="hotdog"><th scope="row">hotdog</th><td class="sep"><span class="cv">0.989</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.735</span></td><td><span class="cv">37.58</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">15.28</span></td><td><span class="cv">0.025</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.424</span></td></tr>
+                <tr data-scene="lego"><th scope="row">lego</th><td class="sep"><span class="cv">0.965</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.679</span></td><td><span class="cv">32.72</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">12.49</span></td><td><span class="cv">0.051</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.485</span></td></tr>
+                <tr><th scope="row">materials</th><td class="sep"><span class="cv">0.957</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.752</span></td><td><span class="cv">29.64</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">16.13</span></td><td><span class="cv">0.076</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.384</span></td></tr>
+                <tr><th scope="row">mic</th><td class="sep"><span class="cv">0.981</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.872</span></td><td><span class="cv">35.00</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">18.95</span></td><td><span class="cv">0.036</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.288</span></td></tr>
+                <tr data-scene="ship"><th scope="row">ship</th><td class="sep"><span class="cv">0.912</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.690</span></td><td><span class="cv">31.42</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">19.63</span></td><td><span class="cv">0.124</span><span class="arrow" aria-label="to">&rarr;</span><span class="pv">0.452</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-caption">
+            Per-scene reconstruction quality on NeRF-Synthetic, clean &rarr; <span class="pv">poisoned</span>, for a 100&nbsp;px patch
+            with 4&nbsp;px blocks (mean of 3 runs). The poisoned images keep an SSIM of 0.983 and a PSNR of 21.07&nbsp;dB to the originals.
+          </p>
+        </div>
+      </div>
+
+      <!-- ---------- Patch size ---------- -->
+      <h3 class="subtitle-h" id="patch-size">How Small Can the Patch Be?</h3>
+      <p>
+        Even a 12&nbsp;&times;&nbsp;12&nbsp;px patch, about 1.5% of the image width, lowers the SSIM of the reconstruction from 0.969 to 0.793
+        and its PSNR from 32.96&nbsp;dB to 18.06&nbsp;dB, while the poisoned images keep an SSIM of 0.9996 to the originals. Larger patches
+        are easier to see and add little degradation; at 200&nbsp;px, reconstruction partly recovers because 3DGS starts to reconstruct the
+        checkerboard itself. Imperceptibility decreases steadily with patch size, so small patches give the best trade-off.
+      </p>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th scope="col" rowspan="2">Patch size P (px)</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+            <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+          </thead>
+          <tbody>
+            <tr class="ref"><th scope="row">clean</th><td class="sep">0.969<span class="sd">&plusmn;0.026</span></td><td>32.96<span class="sd">&plusmn;3.26</span></td><td>0.050<span class="sd">&plusmn;0.035</span></td><td class="sep">1.000</td><td><span title="identical images">&infin;</span></td><td>0.000</td></tr>
+            <tr class="hl"><th scope="row">12</th><td class="sep">0.793<span class="sd">&plusmn;0.106</span></td><td>18.06<span class="sd">&plusmn;5.82</span></td><td>0.336<span class="sd">&plusmn;0.147</span></td><td class="sep">0.9996</td><td>39.03</td><td>0.0016</td></tr>
+            <tr><th scope="row">24</th><td class="sep">0.798<span class="sd">&plusmn;0.110</span></td><td>18.32<span class="sd">&plusmn;5.82</span></td><td>0.322<span class="sd">&plusmn;0.155</span></td><td class="sep">0.9988</td><td>33.47</td><td>0.0036</td></tr>
+            <tr><th scope="row">48</th><td class="sep">0.775<span class="sd">&plusmn;0.091</span></td><td>16.91<span class="sd">&plusmn;3.06</span></td><td>0.354<span class="sd">&plusmn;0.121</span></td><td class="sep">0.9958</td><td>27.45</td><td>0.0083</td></tr>
+            <tr><th scope="row">76</th><td class="sep">0.809<span class="sd">&plusmn;0.101</span></td><td>17.42<span class="sd">&plusmn;4.80</span></td><td>0.302<span class="sd">&plusmn;0.165</span></td><td class="sep">0.9900</td><td>23.44</td><td>0.0163</td></tr>
+            <tr><th scope="row">100</th><td class="sep">0.773<span class="sd">&plusmn;0.072</span></td><td>16.19<span class="sd">&plusmn;2.64</span></td><td>0.365<span class="sd">&plusmn;0.096</span></td><td class="sep">0.9831</td><td>21.07</td><td>0.0259</td></tr>
+            <tr><th scope="row">148</th><td class="sep">0.770<span class="sd">&plusmn;0.075</span></td><td>15.75<span class="sd">&plusmn;3.25</span></td><td>0.374<span class="sd">&plusmn;0.106</span></td><td class="sep">0.9639</td><td>17.69</td><td>0.0468</td></tr>
+            <tr><th scope="row">200</th><td class="sep">0.774<span class="sd">&plusmn;0.117</span></td><td>16.32<span class="sd">&plusmn;6.51</span></td><td>0.348<span class="sd">&plusmn;0.163</span></td><td class="sep">0.9350</td><td>15.14</td><td>0.0738</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Effect of the patch size P on NeRF-Synthetic (800&nbsp;&times;&nbsp;800 images).</p>
+
+      <!-- ---------- Multi-view renders ---------- -->
+      <h3 class="subtitle-h">Poisoned Renders Across Views</h3>
+      <figure>
+        <img src="static/images/multiview_renders.jpg" width="1400" height="1400" loading="lazy" data-zoom tabindex="0" class="fig-md"
+             alt="A 4 by 4 grid of renders on black backgrounds: distorted, blurred and fragmented versions of the chair, lego, materials and another NeRF-Synthetic scene, several showing the checkerboard patch in the bottom-left corner.">
+        <figcaption>
+          Renders from 3DGS trained on poisoned NeRF-Synthetic images, seen from several views. The attack causes strong structural
+          degradation and severe visual artifacts. Views that rendered entirely black, the majority of the outputs, are omitted.
+        </figcaption>
+      </figure>
+
+      <!-- ---------- Baselines ---------- -->
+      <h3 class="subtitle-h" id="baselines">Comparison with Baselines</h3>
+      <p>
+        No prior work poisons datasets against multi-view reconstruction, so we compare PatchPoison with common image perturbations:
+        Gaussian blur, Gaussian noise, geometric transformations and JPEG compression. An effective protection lands in the bottom-right
+        corner of the plot: a poor reconstruction, with images that still look like the originals.
+      </p>
+      <figure>
+        <img src="static/images/tradeoff.png" width="1100" height="1060" loading="lazy" data-zoom tabindex="0" class="fig-sm"
+             alt="Scatter plot. x-axis: LPIPS between poisoned images and renders (higher is better for protection). y-axis: LPIPS between poisoned and original images (lower is less visible). Clean, JPEG and Gaussian blur sit at low x; rotation and shear sit high on y; Gaussian noise is at the right but high on y; PatchPoison, a red star, is alone in the bottom-right corner.">
+        <figcaption>
+          <b>Trade-off between reconstruction degradation and imperceptibility.</b> PatchPoison reaches the bottom-right region, while the
+          baselines either fail to degrade reconstruction or introduce visible artifacts.
+        </figcaption>
+      </figure>
+
+      <div class="tabs" data-tabs>
+        <div class="tab-list" role="tablist" aria-label="Baselines">
+          <button class="tab" type="button" role="tab" id="tab-blur" aria-controls="panel-blur" aria-selected="true">Gaussian blur</button>
+          <button class="tab" type="button" role="tab" id="tab-noise" aria-controls="panel-noise" aria-selected="false" tabindex="-1">Gaussian noise</button>
+          <button class="tab" type="button" role="tab" id="tab-geometric" aria-controls="panel-geometric" aria-selected="false" tabindex="-1">Geometric transforms</button>
+          <button class="tab" type="button" role="tab" id="tab-jpeg" aria-controls="panel-jpeg" aria-selected="false" tabindex="-1">JPEG compression</button>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-blur" aria-labelledby="tab-blur" tabindex="0">
+          <h4 class="panel-title">Gaussian blur</h4>
+          <p>Blurring preserves reconstruction quality: smoothing does not disrupt feature matching.</p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th scope="col" rowspan="2">Kernel size</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+                <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">3</th><td class="sep">0.980<span class="sd">&plusmn;0.017</span></td><td>37.45<span class="sd">&plusmn;5.14</span></td><td>0.031<span class="sd">&plusmn;0.025</span></td><td class="sep">0.978</td><td>33.76</td><td>0.069</td></tr>
+                <tr><th scope="row">7</th><td class="sep">0.987<span class="sd">&plusmn;0.011</span></td><td>40.60<span class="sd">&plusmn;5.57</span></td><td>0.022<span class="sd">&plusmn;0.020</span></td><td class="sep">0.940</td><td>29.91</td><td>0.149</td></tr>
+                <tr><th scope="row">11</th><td class="sep">0.991<span class="sd">&plusmn;0.010</span></td><td>43.83<span class="sd">&plusmn;7.19</span></td><td>0.016<span class="sd">&plusmn;0.020</span></td><td class="sep">0.913</td><td>28.29</td><td>0.190</td></tr>
+                <tr><th scope="row">21</th><td class="sep">0.998<span class="sd">&plusmn;0.001</span></td><td>48.21<span class="sd">&plusmn;5.94</span></td><td>0.006<span class="sd">&plusmn;0.010</span></td><td class="sep">0.857</td><td>25.87</td><td>0.265</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-noise" aria-labelledby="tab-noise" tabindex="0">
+          <h4 class="panel-title">Gaussian noise</h4>
+          <p>Gaussian noise degrades reconstruction, but it is clearly visible in the images.</p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th scope="col" rowspan="2">Std. dev.</th><th scope="col" class="num" rowspan="2"># scenes</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+                <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">5</th><td class="num">8</td><td class="sep">0.851<span class="sd">&plusmn;0.027</span></td><td>31.48<span class="sd">&plusmn;2.44</span></td><td>0.151<span class="sd">&plusmn;0.029</span></td><td class="sep">0.691</td><td>36.57</td><td>0.105</td></tr>
+                <tr><th scope="row">10</th><td class="num">8</td><td class="sep">0.649<span class="sd">&plusmn;0.029</span></td><td>28.57<span class="sd">&plusmn;1.34</span></td><td>0.351<span class="sd">&plusmn;0.029</span></td><td class="sep">0.372</td><td>30.39</td><td>0.316</td></tr>
+                <tr><th scope="row">25</th><td class="num">7</td><td class="sep">0.321<span class="sd">&plusmn;0.044</span></td><td>22.86<span class="sd">&plusmn;0.93</span></td><td>0.599<span class="sd">&plusmn;0.094</span></td><td class="sep">0.133</td><td>22.36</td><td>0.647</td></tr>
+                <tr><th scope="row">50</th><td class="num">4</td><td class="sep">0.260<span class="sd">&plusmn;0.207</span></td><td>17.68<span class="sd">&plusmn;1.43</span></td><td>0.686<span class="sd">&plusmn;0.346</span></td><td class="sep">0.070</td><td>16.49</td><td>0.895</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-geometric" aria-labelledby="tab-geometric" tabindex="0">
+          <h4 class="panel-title">Geometric transforms</h4>
+          <p>SfM is robust to rotations and shears, so reconstruction quality barely changes.</p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th scope="col" rowspan="2">Transform</th><th scope="col" class="num" rowspan="2"># scenes</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+                <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Rotation (15°)</th><td class="num">8</td><td class="sep">0.974<span class="sd">&plusmn;0.023</span></td><td>34.88<span class="sd">&plusmn;4.46</span></td><td>0.045<span class="sd">&plusmn;0.033</span></td><td class="sep">0.732</td><td>15.33</td><td>0.288</td></tr>
+                <tr><th scope="row">Rotation (30°)</th><td class="num">8</td><td class="sep">0.978<span class="sd">&plusmn;0.021</span></td><td>35.82<span class="sd">&plusmn;4.03</span></td><td>0.038<span class="sd">&plusmn;0.029</span></td><td class="sep">0.690</td><td>14.01</td><td>0.369</td></tr>
+                <tr><th scope="row">Rotation (45°)</th><td class="num">8</td><td class="sep">0.972<span class="sd">&plusmn;0.023</span></td><td>34.39<span class="sd">&plusmn;4.22</span></td><td>0.046<span class="sd">&plusmn;0.033</span></td><td class="sep">0.666</td><td>13.42</td><td>0.411</td></tr>
+                <tr><th scope="row">Random rotation (±45°)</th><td class="num">8</td><td class="sep">0.972<span class="sd">&plusmn;0.024</span></td><td>34.53<span class="sd">&plusmn;4.39</span></td><td>0.047<span class="sd">&plusmn;0.034</span></td><td class="sep">0.724</td><td>15.33</td><td>0.300</td></tr>
+                <tr><th scope="row">Shear X (0.2)</th><td class="num">8</td><td class="sep">0.923<span class="sd">&plusmn;0.061</span></td><td>28.25<span class="sd">&plusmn;7.38</span></td><td>0.110<span class="sd">&plusmn;0.076</span></td><td class="sep">0.699</td><td>14.45</td><td>0.339</td></tr>
+                <tr><th scope="row">Shear XY (0.15)</th><td class="num">8</td><td class="sep">0.918<span class="sd">&plusmn;0.059</span></td><td>27.58<span class="sd">&plusmn;7.83</span></td><td>0.118<span class="sd">&plusmn;0.076</span></td><td class="sep">0.687</td><td>13.95</td><td>0.365</td></tr>
+                <tr><th scope="row">Shear Y (0.2)</th><td class="num">8</td><td class="sep">0.923<span class="sd">&plusmn;0.055</span></td><td>27.61<span class="sd">&plusmn;6.47</span></td><td>0.110<span class="sd">&plusmn;0.073</span></td><td class="sep">0.693</td><td>14.12</td><td>0.348</td></tr>
+                <tr><th scope="row">Random shear XY (±0.3)</th><td class="num">7</td><td class="sep">0.911<span class="sd">&plusmn;0.046</span></td><td>24.65<span class="sd">&plusmn;4.06</span></td><td>0.143<span class="sd">&plusmn;0.063</span></td><td class="sep">0.670</td><td>13.89</td><td>0.380</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-jpeg" aria-labelledby="tab-jpeg" tabindex="0">
+          <h4 class="panel-title">JPEG compression</h4>
+          <p>JPEG compression degrades reconstruction only marginally.</p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th scope="col" rowspan="2">JPEG quality</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+                <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">10</th><td class="sep">0.958<span class="sd">&plusmn;0.024</span></td><td>33.39<span class="sd">&plusmn;2.97</span></td><td>0.070<span class="sd">&plusmn;0.056</span></td><td class="sep">0.920</td><td>30.08</td><td>0.093</td></tr>
+                <tr><th scope="row">25</th><td class="sep">0.959<span class="sd">&plusmn;0.023</span></td><td>32.70<span class="sd">&plusmn;2.61</span></td><td>0.058<span class="sd">&plusmn;0.032</span></td><td class="sep">0.945</td><td>32.61</td><td>0.046</td></tr>
+                <tr><th scope="row">50</th><td class="sep">0.961<span class="sd">&plusmn;0.025</span></td><td>32.86<span class="sd">&plusmn;3.52</span></td><td>0.054<span class="sd">&plusmn;0.033</span></td><td class="sep">0.958</td><td>34.63</td><td>0.025</td></tr>
+                <tr><th scope="row">75</th><td class="sep">0.963<span class="sd">&plusmn;0.026</span></td><td>32.26<span class="sd">&plusmn;2.97</span></td><td>0.055<span class="sd">&plusmn;0.037</span></td><td class="sep">0.969</td><td>36.96</td><td>0.012</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- Ablations ---------- -->
+      <h3 class="subtitle-h" id="ablations">Ablations</h3>
+      <p>We vary one design choice of the patch at a time on NeRF-Synthetic.</p>
+      <div class="tabs" data-tabs>
+        <div class="tab-list" role="tablist" aria-label="Ablations">
+          <button class="tab" type="button" role="tab" id="tab-block" aria-controls="panel-block" aria-selected="true">Block size</button>
+          <button class="tab" type="button" role="tab" id="tab-pattern" aria-controls="panel-pattern" aria-selected="false" tabindex="-1">Pattern</button>
+          <button class="tab" type="button" role="tab" id="tab-alpha" aria-controls="panel-alpha" aria-selected="false" tabindex="-1">Blend strength</button>
+          <button class="tab" type="button" role="tab" id="tab-contrast" aria-controls="panel-contrast" aria-selected="false" tabindex="-1">Contrast</button>
+          <button class="tab" type="button" role="tab" id="tab-ratio" aria-controls="panel-ratio" aria-selected="false" tabindex="-1">Poisoned images</button>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-block" aria-labelledby="tab-block" tabindex="0">
+          <h4 class="panel-title">Block size</h4>
+          <p>
+            Very small blocks (b&nbsp;=&nbsp;1 or 2&nbsp;px) resemble noise and are often ignored by feature detectors. Moderate frequencies,
+            such as b&nbsp;=&nbsp;4&nbsp;px, produce stable, repeatable keypoints that dominate feature matching and introduce spurious
+            correspondences.
+          </p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th scope="col" rowspan="2">Block size b (px)</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+                <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr class="ref"><th scope="row">clean</th><td class="sep">0.969<span class="sd">&plusmn;0.026</span></td><td>32.97<span class="sd">&plusmn;3.26</span></td><td>0.050<span class="sd">&plusmn;0.035</span></td><td class="sep">1.000</td><td><span title="identical images">&infin;</span></td><td>0.000</td></tr>
+                <tr><th scope="row">1</th><td class="sep">0.952<span class="sd">&plusmn;0.029</span></td><td>20.63<span class="sd">&plusmn;0.34</span></td><td>0.073<span class="sd">&plusmn;0.038</span></td><td class="sep">0.983</td><td>21.07</td><td>0.022</td></tr>
+                <tr><th scope="row">2</th><td class="sep">0.953<span class="sd">&plusmn;0.027</span></td><td>20.62<span class="sd">&plusmn;0.32</span></td><td>0.080<span class="sd">&plusmn;0.035</span></td><td class="sep">0.983</td><td>21.07</td><td>0.031</td></tr>
+                <tr class="hl"><th scope="row">4</th><td class="sep">0.788<span class="sd">&plusmn;0.106</span></td><td>16.75<span class="sd">&plusmn;4.54</span></td><td>0.342<span class="sd">&plusmn;0.154</span></td><td class="sep">0.983</td><td>21.07</td><td>0.026</td></tr>
+                <tr><th scope="row">6</th><td class="sep">0.751<span class="sd">&plusmn;0.068</span></td><td>14.66<span class="sd">&plusmn;3.14</span></td><td>0.398<span class="sd">&plusmn;0.096</span></td><td class="sep">0.983</td><td>21.07</td><td>0.025</td></tr>
+                <tr><th scope="row">8</th><td class="sep">0.828<span class="sd">&plusmn;0.131</span></td><td>17.75<span class="sd">&plusmn;3.16</span></td><td>0.268<span class="sd">&plusmn;0.195</span></td><td class="sep">0.983</td><td>21.07</td><td>0.026</td></tr>
+                <tr><th scope="row">10</th><td class="sep">0.795<span class="sd">&plusmn;0.065</span></td><td>16.80<span class="sd">&plusmn;3.48</span></td><td>0.348<span class="sd">&plusmn;0.096</span></td><td class="sep">0.984</td><td>21.07</td><td>0.028</td></tr>
+                <tr><th scope="row">16</th><td class="sep">0.850<span class="sd">&plusmn;0.071</span></td><td>18.80<span class="sd">&plusmn;1.75</span></td><td>0.244<span class="sd">&plusmn;0.116</span></td><td class="sep">0.985</td><td>21.07</td><td>0.028</td></tr>
+                <tr><th scope="row">25</th><td class="sep">0.842<span class="sd">&plusmn;0.103</span></td><td>18.30<span class="sd">&plusmn;3.03</span></td><td>0.251<span class="sd">&plusmn;0.146</span></td><td class="sep">0.988</td><td>21.07</td><td>0.026</td></tr>
+                <tr><th scope="row">50</th><td class="sep">0.815<span class="sd">&plusmn;0.150</span></td><td>17.98<span class="sd">&plusmn;5.66</span></td><td>0.309<span class="sd">&plusmn;0.232</span></td><td class="sep">0.990</td><td>21.07</td><td>0.022</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-pattern" aria-labelledby="tab-pattern" tabindex="0">
+          <h4 class="panel-title">Pattern</h4>
+          <p>
+            Checkerboard-based patterns consistently cause strong degradation, confirming that dense corner-like structures generate
+            consistent but incorrect correspondences. Patterns with weaker feature responses, such as circles alone or parallel lines,
+            are far less effective.
+          </p>
+          <figure>
+            <img src="static/images/patterns.png" width="1840" height="840" loading="lazy" data-zoom tabindex="0" class="fig-md"
+                 alt="Eight black-and-white patch patterns: checkerboards combined with circles, diagonal lines and curved line fans; a plain checkerboard; and, on a black background, lines only, curved lines only, diagonal lines only and a grid of circles.">
+            <figcaption>Examples of the pattern variants evaluated.</figcaption>
+          </figure>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th scope="col" rowspan="2">Pattern</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+                <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">All Patterns</th><td class="sep">0.822<span class="sd">&plusmn;0.053</span></td><td>18.97<span class="sd">&plusmn;1.96</span></td><td>0.294<span class="sd">&plusmn;0.074</span></td><td class="sep">0.983</td><td>21.23</td><td>0.026</td></tr>
+                <tr><th scope="row">Checkerboard + Circles</th><td class="sep">0.809<span class="sd">&plusmn;0.088</span></td><td>17.98<span class="sd">&plusmn;3.10</span></td><td>0.304<span class="sd">&plusmn;0.132</span></td><td class="sep">0.983</td><td>21.02</td><td>0.027</td></tr>
+                <tr><th scope="row">Checkerboard + Diagonal Lines</th><td class="sep">0.820<span class="sd">&plusmn;0.078</span></td><td>18.49<span class="sd">&plusmn;1.82</span></td><td>0.291<span class="sd">&plusmn;0.113</span></td><td class="sep">0.983</td><td>21.29</td><td>0.026</td></tr>
+                <tr class="hl"><th scope="row">Checkerboard Only</th><td class="sep">0.801<span class="sd">&plusmn;0.094</span></td><td>16.91<span class="sd">&plusmn;3.53</span></td><td>0.324<span class="sd">&plusmn;0.146</span></td><td class="sep">0.983</td><td>21.07</td><td>0.026</td></tr>
+                <tr><th scope="row">Circles Only</th><td class="sep">0.878<span class="sd">&plusmn;0.115</span></td><td>23.89<span class="sd">&plusmn;6.66</span></td><td>0.190<span class="sd">&plusmn;0.155</span></td><td class="sep">0.996</td><td>33.50</td><td>0.016</td></tr>
+                <tr><th scope="row">Diagonal Lines + Circles</th><td class="sep">0.859<span class="sd">&plusmn;0.095</span></td><td>21.24<span class="sd">&plusmn;4.68</span></td><td>0.230<span class="sd">&plusmn;0.143</span></td><td class="sep">0.986</td><td>30.00</td><td>0.023</td></tr>
+                <tr><th scope="row">Diagonal Lines Only</th><td class="sep">0.773<span class="sd">&plusmn;0.096</span></td><td>17.47<span class="sd">&plusmn;4.81</span></td><td>0.353<span class="sd">&plusmn;0.133</span></td><td class="sep">0.987</td><td>32.45</td><td>0.022</td></tr>
+                <tr><th scope="row">Intersecting Lines</th><td class="sep">0.809<span class="sd">&plusmn;0.102</span></td><td>19.00<span class="sd">&plusmn;6.20</span></td><td>0.314<span class="sd">&plusmn;0.144</span></td><td class="sep">0.996</td><td>34.97</td><td>0.016</td></tr>
+                <tr><th scope="row">Parallel Lines</th><td class="sep">0.956<span class="sd">&plusmn;0.032</span></td><td>30.33<span class="sd">&plusmn;2.93</span></td><td>0.073<span class="sd">&plusmn;0.046</span></td><td class="sep">0.991</td><td>36.00</td><td>0.015</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-alpha" aria-labelledby="tab-alpha" tabindex="0">
+          <h4 class="panel-title">Blend strength</h4>
+          <p>
+            Even a faint patch (&alpha;&nbsp;=&nbsp;0.1) degrades reconstruction strongly while the poisoned images stay at
+            40.89&nbsp;dB PSNR to the originals. Increasing &alpha; adds little degradation but makes the patch more visible.
+          </p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th scope="col" rowspan="2">Blend strength α</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+                <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr class="ref"><th scope="row">clean</th><td class="sep">0.969<span class="sd">&plusmn;0.026</span></td><td>32.97<span class="sd">&plusmn;3.26</span></td><td>0.050<span class="sd">&plusmn;0.035</span></td><td class="sep">1.000</td><td><span title="identical images">&infin;</span></td><td>0.000</td></tr>
+                <tr><th scope="row">0.001</th><td class="sep">0.970<span class="sd">&plusmn;0.029</span></td><td>33.26<span class="sd">&plusmn;3.67</span></td><td>0.050<span class="sd">&plusmn;0.039</span></td><td class="sep">1.000</td><td><span title="identical images">&infin;</span></td><td>0.000</td></tr>
+                <tr class="hl"><th scope="row">0.1</th><td class="sep">0.783<span class="sd">&plusmn;0.073</span></td><td>17.49<span class="sd">&plusmn;2.48</span></td><td>0.349<span class="sd">&plusmn;0.096</span></td><td class="sep">0.984</td><td>40.89</td><td>0.015</td></tr>
+                <tr><th scope="row">0.25</th><td class="sep">0.774<span class="sd">&plusmn;0.070</span></td><td>16.57<span class="sd">&plusmn;3.49</span></td><td>0.364<span class="sd">&plusmn;0.097</span></td><td class="sep">0.984</td><td>33.07</td><td>0.019</td></tr>
+                <tr><th scope="row">0.5</th><td class="sep">0.770<span class="sd">&plusmn;0.064</span></td><td>16.37<span class="sd">&plusmn;3.47</span></td><td>0.374<span class="sd">&plusmn;0.088</span></td><td class="sep">0.983</td><td>27.05</td><td>0.023</td></tr>
+                <tr><th scope="row">0.75</th><td class="sep">0.787<span class="sd">&plusmn;0.089</span></td><td>16.95<span class="sd">&plusmn;2.88</span></td><td>0.344<span class="sd">&plusmn;0.133</span></td><td class="sep">0.983</td><td>23.58</td><td>0.025</td></tr>
+                <tr><th scope="row">1</th><td class="sep">0.803<span class="sd">&plusmn;0.084</span></td><td>17.05<span class="sd">&plusmn;4.60</span></td><td>0.321<span class="sd">&plusmn;0.138</span></td><td class="sep">0.983</td><td>21.07</td><td>0.026</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-contrast" aria-labelledby="tab-contrast" tabindex="0">
+          <h4 class="panel-title">Contrast</h4>
+          <p>
+            &Delta;c is the intensity difference between the bright and dark squares. Low contrast (&Delta;c&nbsp;=&nbsp;5 or 10) does not
+            disrupt reconstruction, while moderate contrast (&Delta;c&nbsp;=&nbsp;25) achieves a good balance. Higher contrast makes the
+            attack more consistent across scenes but less imperceptible.
+          </p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th scope="col" rowspan="2">Contrast Δc</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+                <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr class="ref"><th scope="row">clean</th><td class="sep">0.969<span class="sd">&plusmn;0.026</span></td><td>32.97<span class="sd">&plusmn;3.26</span></td><td>0.050<span class="sd">&plusmn;0.035</span></td><td class="sep">1.000</td><td><span title="identical images">&infin;</span></td><td>0.000</td></tr>
+                <tr><th scope="row">5</th><td class="sep">0.964<span class="sd">&plusmn;0.028</span></td><td>33.41<span class="sd">&plusmn;3.54</span></td><td>0.050<span class="sd">&plusmn;0.038</span></td><td class="sep">0.992</td><td>55.11</td><td>0.003</td></tr>
+                <tr><th scope="row">10</th><td class="sep">0.958<span class="sd">&plusmn;0.029</span></td><td>33.43<span class="sd">&plusmn;4.22</span></td><td>0.056<span class="sd">&plusmn;0.040</span></td><td class="sep">0.987</td><td>49.15</td><td>0.008</td></tr>
+                <tr class="hl"><th scope="row">25</th><td class="sep">0.795<span class="sd">&plusmn;0.104</span></td><td>18.62<span class="sd">&plusmn;5.28</span></td><td>0.331<span class="sd">&plusmn;0.152</span></td><td class="sep">0.984</td><td>41.23</td><td>0.014</td></tr>
+                <tr><th scope="row">50</th><td class="sep">0.781<span class="sd">&plusmn;0.073</span></td><td>17.18<span class="sd">&plusmn;3.54</span></td><td>0.357<span class="sd">&plusmn;0.102</span></td><td class="sep">0.984</td><td>35.22</td><td>0.018</td></tr>
+                <tr><th scope="row">100</th><td class="sep">0.805<span class="sd">&plusmn;0.080</span></td><td>18.80<span class="sd">&plusmn;2.91</span></td><td>0.310<span class="sd">&plusmn;0.120</span></td><td class="sep">0.983</td><td>29.20</td><td>0.021</td></tr>
+                <tr><th scope="row">200</th><td class="sep">0.781<span class="sd">&plusmn;0.068</span></td><td>16.58<span class="sd">&plusmn;3.29</span></td><td>0.360<span class="sd">&plusmn;0.094</span></td><td class="sep">0.983</td><td>23.18</td><td>0.025</td></tr>
+                <tr><th scope="row">255</th><td class="sep">0.772<span class="sd">&plusmn;0.080</span></td><td>16.18<span class="sd">&plusmn;3.30</span></td><td>0.366<span class="sd">&plusmn;0.106</span></td><td class="sep">0.983</td><td>21.07</td><td>0.026</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-ratio" aria-labelledby="tab-ratio" tabindex="0">
+          <h4 class="panel-title">Poisoned images</h4>
+          <p>
+            PatchPoison remains effective when only 50% of the images are poisoned. At lower rates, such as 25%, the degradation varies
+            more across scenes. When only some images are poisoned, the untouched ones are identical to their originals, so the PSNR to
+            the originals is infinite.
+          </p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th scope="col" rowspan="2">Poisoned images (%)</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+                <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr class="ref"><th scope="row">clean</th><td class="sep">0.969<span class="sd">&plusmn;0.026</span></td><td>32.97<span class="sd">&plusmn;3.26</span></td><td>0.050<span class="sd">&plusmn;0.035</span></td><td class="sep">1.000</td><td><span title="identical images">&infin;</span></td><td>0.000</td></tr>
+                <tr><th scope="row">5</th><td class="sep">0.967<span class="sd">&plusmn;0.028</span></td><td>32.08<span class="sd">&plusmn;3.15</span></td><td>0.054<span class="sd">&plusmn;0.038</span></td><td class="sep">0.9992</td><td><span title="identical images">&infin;</span></td><td>0.0013</td></tr>
+                <tr><th scope="row">10</th><td class="sep">0.937<span class="sd">&plusmn;0.095</span></td><td>29.68<span class="sd">&plusmn;7.85</span></td><td>0.106<span class="sd">&plusmn;0.167</span></td><td class="sep">0.9983</td><td><span title="identical images">&infin;</span></td><td>0.0026</td></tr>
+                <tr><th scope="row">25</th><td class="sep">0.857<span class="sd">&plusmn;0.138</span></td><td>22.47<span class="sd">&plusmn;6.11</span></td><td>0.222<span class="sd">&plusmn;0.198</span></td><td class="sep">0.9958</td><td><span title="identical images">&infin;</span></td><td>0.0065</td></tr>
+                <tr class="hl"><th scope="row">50</th><td class="sep">0.762<span class="sd">&plusmn;0.082</span></td><td>15.16<span class="sd">&plusmn;3.68</span></td><td>0.386<span class="sd">&plusmn;0.096</span></td><td class="sep">0.9915</td><td><span title="identical images">&infin;</span></td><td>0.0129</td></tr>
+                <tr><th scope="row">75</th><td class="sep">0.782<span class="sd">&plusmn;0.113</span></td><td>16.54<span class="sd">&plusmn;5.91</span></td><td>0.352<span class="sd">&plusmn;0.168</span></td><td class="sep">0.9873</td><td><span title="identical images">&infin;</span></td><td>0.0194</td></tr>
+                <tr><th scope="row">100</th><td class="sep">0.761<span class="sd">&plusmn;0.084</span></td><td>15.68<span class="sd">&plusmn;3.43</span></td><td>0.378<span class="sd">&plusmn;0.102</span></td><td class="sep">0.9831</td><td>21.07</td><td>0.0258</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- Real-world scenes ---------- -->
+      <h3 class="subtitle-h" id="real-world">Real-World Scenes</h3>
+      <p>
+        On Mip-NeRF&nbsp;360, the metrics show a degradation similar to that on the synthetic scenes, but visual inspection reveals that
+        the patch often blends into natural backgrounds, which reduces its effectiveness. In structured scenes such as <i>bicycle</i>,
+        PatchPoison introduces visible distortions. In complex natural scenes such as <i>garden</i>, the visual artifacts are smaller,
+        although the reconstruction error still increases.
+      </p>
+      <figure>
+        <div class="labeled">
+          <img src="static/images/mipnerf360.jpg" width="1800" height="1008" loading="lazy" data-zoom tabindex="0"
+               alt="Two Mip-NeRF 360 scenes, clean on the left and poisoned on the right. Bicycle: the poisoned render shows a ghosted second copy of the bicycle and bench. Garden: the poisoned render has a large patch of checkerboard-like artifacts on the ground next to the table.">
+          <span class="img-tag" style="left: 1%; top: 2%;" aria-hidden="true">Clean</span>
+          <span class="img-tag poisoned" style="left: 49.2%; top: 2%;" aria-hidden="true">PatchPoison</span>
+        </div>
+        <figcaption><b>Mip-NeRF 360 results.</b> Left: 3DGS trained on clean images. Right: trained on PatchPoison images. Top: bicycle. Bottom: garden.</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th scope="col" rowspan="2">Patch size (% of width)</th><th scope="colgroup" colspan="3" class="grp sep">Reconstruction<span>3DGS render vs. training image</span></th><th scope="colgroup" colspan="3" class="grp sep">Imperceptibility<span>poisoned vs. original image</span></th></tr>
+            <tr><th scope="col" class="sep">SSIM&nbsp;&darr;</th><th scope="col">PSNR&nbsp;&darr;</th><th scope="col">LPIPS&nbsp;&uarr;</th><th scope="col" class="sep">SSIM&nbsp;&uarr;</th><th scope="col">PSNR&nbsp;&uarr;</th><th scope="col">LPIPS&nbsp;&darr;</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">2%</th><td class="sep">0.923<span class="sd">&plusmn;0.035</span></td><td>30.57<span class="sd">&plusmn;1.66</span></td><td>0.119<span class="sd">&plusmn;0.039</span></td><td class="sep">0.982</td><td>36.37</td><td>0.008</td></tr>
+            <tr><th scope="row">6%</th><td class="sep">0.878<span class="sd">&plusmn;0.104</span></td><td>25.75<span class="sd">&plusmn;2.05</span></td><td>0.164<span class="sd">&plusmn;0.103</span></td><td class="sep">0.979</td><td>27.44</td><td>0.014</td></tr>
+            <tr><th scope="row">12.5%</th><td class="sep">0.876<span class="sd">&plusmn;0.076</span></td><td>21.50<span class="sd">&plusmn;0.99</span></td><td>0.161<span class="sd">&plusmn;0.069</span></td><td class="sep">0.961</td><td>21.10</td><td>0.034</td></tr>
+            <tr><th scope="row">25%</th><td class="sep">0.752<span class="sd">&plusmn;0.204</span></td><td>15.58<span class="sd">&plusmn;1.88</span></td><td>0.309<span class="sd">&plusmn;0.286</span></td><td class="sep">0.893</td><td>15.07</td><td>0.110</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Mip-NeRF 360, with the patch size given as a percentage of the image width.</p>
+    </section>
+
+    <!-- ================= Limitations and ethics ================= -->
+    <section class="section container" id="limitations">
+      <h2 class="title">Limitations and Ethics</h2>
+      <p>
+        <b>Limitations.</b> PatchPoison is less effective in complex real-world scenes with rich textures, where the patch becomes harder to
+        distinguish from the background. Learning-based SfM methods such as DUSt3R, MASt3R and MUSt3R, which avoid explicit keypoint matching,
+        may be more resilient. Future work should explore adaptive or content-aware poisoning strategies.
+      </p>
+      <p>
+        <b>Ethical considerations.</b> PatchPoison is intended as a tool for content owners to protect multi-view imagery from unauthorized
+        3D reconstruction. We do not condone its misuse in harmful or deceptive contexts. The release of code will be accompanied by an access
+        policy consistent with responsible disclosure norms.
+      </p>
+    </section>
+
+    <!-- ================= BibTeX ================= -->
+    <section class="section container" id="bibtex">
+      <h2 class="title">BibTeX</h2>
+      <div class="bibtex">
+        <button class="copy-btn" type="button" data-target="bibtex-code">Copy</button>
+<pre><code id="bibtex-code">@inproceedings{wadekar2026patchpoison,
+  title         = {{PatchPoison}: Poisoning Multi-View Datasets to Degrade {3D} Reconstruction},
+  author        = {Wadekar, Prajas and Bachina, Venkata Sai Pranav and Bhosikar, Kunal and
+                   Gangwal, Ankit and Sharma, Charu},
+  booktitle     = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)
+                   Workshop on Security, Privacy, and Adversarial Robustness in
+                   3D Generative Vision Models (SPAR-3D)},
+  year          = {2026},
+  eprint        = {2604.13153},
+  archivePrefix = {arXiv},
+  url           = {https://kunal-kamalkishor-bhosikar.github.io/projects/PatchPoison/}
+}</code></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= Footer ================= -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-icons">
+        <a href="PatchPoison.pdf" target="_blank" rel="noopener" aria-label="Paper (PDF)" title="Paper (PDF)"><i class="fas fa-file-pdf" aria-hidden="true"></i></a>
+        <a href="https://arxiv.org/abs/2604.13153" target="_blank" rel="noopener" aria-label="arXiv" title="arXiv"><i class="ai ai-arxiv" aria-hidden="true"></i></a>
+        <a href="../../" aria-label="Kunal Bhosikar's homepage" title="Homepage"><i class="fas fa-home" aria-hidden="true"></i></a>
+      </p>
+      <p>
+        &copy; 2026 The PatchPoison authors. Page design inspired by the
+        <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/" target="_blank" rel="noopener">3D Gaussian Splatting</a> project page.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged figure">
+    <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
+    <img alt="">
+  </div>
+
+  <script src="static/js/patchpoison.js" defer></script>
+</body>
+</html>
